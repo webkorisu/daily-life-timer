@@ -325,7 +325,7 @@
     .sec-acc::after { order: 1; min-width: 12px; }
     .sec-acc .acc-meta { order: 2; margin-left: 0; font-size: 12px; }
     .sec-acc .acc-chev { order: 3; width: 28px; height: 28px; }
-    #lsBody[hidden], #tplBody[hidden], #presetBody[hidden], #freeBody[hidden], #catAccBody[hidden], #presetBlock[hidden], #freeBlock[hidden], #catBlock[hidden] { display: none; }
+    #lsBody[hidden], #tplBody[hidden], #presetBody[hidden], #freeBody[hidden], #catAccBody[hidden], #swCardBody[hidden], #repQuick[hidden], #presetBlock[hidden], #freeBlock[hidden], #catBlock[hidden] { display: none; }
     .sec-div::before, .sec-div::after { content: ''; flex: 1; height: 0; border-top: 2px dotted var(--line); }   /* 点線 */
 
     /* ===== タブ ===== */
@@ -383,6 +383,9 @@
       transition: background .15s, opacity .2s;
     }
     .tpl-act:disabled { opacity: .45; cursor: default; }
+    .tpl-actions .tpl-act.tpl-ico { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }   /* ＋・えんぴつ：マークだけの、まるいボタン */
+    .tpl-act.tpl-ico svg { display: block; }
+    .tpl-actions .tpl-act.tpl-ico.is-text { width: auto; min-width: 56px; padding: 0 14px; border-radius: 999px; font-size: 12px; }   /* 「完了」の文字のときだけ、横長 */
     @media (hover: hover) { .tpl-act:hover:not(:disabled) { background: var(--mist); } }
     .tpl-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
     .tpl-form[hidden] { display: none; }
@@ -755,6 +758,7 @@
     .att-sel { display: none; min-width: 0; align-items: center; gap: 8px; font-size: 12px; color: var(--text-sub); letter-spacing: .02em; }
     .step.active .att-sel { display: flex; }
     .att-sel > span { flex: none; white-space: nowrap; }
+    .att-sel > span.att-empty { flex: 1 1 auto; white-space: normal; font-size: 11px; line-height: 1.8; letter-spacing: .03em; padding: 2px 4px 0 6px; white-space: pre-line; }   /* 画像・リンクが空のときの案内：折り返して、ゆったり */
     .att-sel select {
       -webkit-appearance: none; appearance: none; flex: 1 1 0; width: 0; min-width: 0; height: 42px; border-radius: 12px; border: 1.5px solid var(--border);
       background: var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2375665D' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;
@@ -988,8 +992,8 @@
         <div id="lsBody" hidden>
           <div class="tpl" id="lsBox"></div>
           <div class="tpl-actions">
-            <button type="button" class="tpl-act" id="lsNew">＋ 新しく作る</button>
-            <button type="button" class="tpl-act" id="lsEdit">編集</button>
+            <button type="button" class="tpl-act tpl-ico" id="lsNew" aria-label="新しく作る" title="新しく作る"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <button type="button" class="tpl-act tpl-ico" id="lsEdit" aria-label="編集" title="編集"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
           </div>
           <p class="tpl-hint" id="lsHint" hidden></p>
         </div>
@@ -1020,8 +1024,8 @@
           </div>
           <label class="ls-att ls-cnt" id="lsCntRow" hidden><span>くり返す回数</span><select id="lsCount" aria-label="くり返す回数"></select></label>
           <label class="ls-att"><span>カテゴリー</span><div class="cat-pick"><i class="cdot" id="lsCatDot"></i><select id="lsCat" aria-label="カテゴリー"></select></div></label>
-          <label class="ls-att"><span>開くもの</span><select id="lsAtt" aria-label="動いている間に開くお気に入り"></select></label>
-          <p class="ls-att-hint" id="lsAttHint" hidden>お気に入りを足すと、ここで付けられます</p>
+          <label class="ls-att"><span>開くもの</span><select id="lsAtt" aria-label="動いている間に開く画像・リンク"></select></label>
+          <p class="ls-att-hint" id="lsAttHint" hidden>画像・リンクが、まだありません。下の「管理」の「画像・リンク」で、足せます</p>
           <div class="quick-row ls-quick"><label class="quick"><span>すぐにスタート</span><input type="checkbox" class="sw sw-s" id="lsQuick" role="switch"></label></div>
           <p class="ls-quick-hint" id="lsQuickHint">オンにすると、一覧のボタンをタップしたとき、すぐ始まります</p>
           <button type="button" class="add-step save-last" id="lsAdd">この内容を保存</button>
@@ -1039,6 +1043,11 @@
         </div>
       </div>
 
+      <div id="repQuick" hidden>
+        <div class="sub-lab"><span>カテゴリー</span></div>
+        <label class="ls-att" style="margin-top:0"><div class="cat-pick"><i class="cdot" id="repCatDot"></i><select id="repCat" aria-label="カテゴリー"></select></div></label>
+        <p class="ls-att-hint" id="repCatHint" hidden>カテゴリーが、まだありません。下の「管理」の「カテゴリー」で、作れます</p>
+      </div>
       <div id="repCountRow" hidden>
         <div class="rounds-row">
           <label for="repCount">くり返す回数</label>
@@ -1077,13 +1086,27 @@
           <p class="ls-att-hint" id="catMainHint" hidden>カテゴリーが、まだありません。下の「管理」の「カテゴリー」で、作れます</p>
         </div>
       </div>
+      <div id="tmAttRow">
+        <div class="sub-lab"><span>画像・リンク</span></div>
+        <label class="ls-att" style="margin-top:0"><select id="tmAtt" aria-label="スタートと同時に開く画像・リンク"></select></label>
+        <p class="ls-att-hint" id="tmAttHint" hidden>画像・リンクが、まだありません。下の「管理」の「画像・リンク」で、足せます</p>
+      </div>
         </div>
       </div>
     </div>
 
     <div id="blockWatch" hidden>
+      <button type="button" class="sec-div sec-acc" id="swCardHead" aria-expanded="true" aria-controls="swCardBody"><span>セット</span><span class="acc-meta" id="swCardMeta"></span><span class="acc-chev" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <div id="swCardBody">
+      <div class="sub-lab"><span>カテゴリー</span></div>
+      <label class="ls-att" style="margin-top:0"><div class="cat-pick"><i class="cdot" id="swCatDot"></i><select id="swCat" aria-label="カテゴリー"></select></div></label>
+      <p class="ls-att-hint" id="swCatHint" hidden>カテゴリーが、まだありません。下の「管理」の「カテゴリー」で、作れます</p>
+      <div class="sub-lab"><span>画像・リンク</span></div>
+      <label class="ls-att" style="margin-top:0"><select id="swAtt" aria-label="ストップウォッチで開く画像・リンク"></select></label>
+      <p class="ls-att-hint" id="swAttHint" hidden>画像・リンクが、まだありません。下の「管理」の「画像・リンク」で、足せます</p>
       <div class="sec-div"><span>ラップ</span></div>
       <div id="lapBox"></div>
+      </div>
     </div>
 
     <div id="blockInterval" hidden>
@@ -1091,8 +1114,8 @@
       <div id="tplBody" hidden>
         <div class="tpl" id="tplBox"></div>
         <div class="tpl-actions" id="tplActions">
-          <button type="button" class="tpl-act" id="tplNew">＋ 新しく作る</button>
-          <button type="button" class="tpl-act" id="tplEdit">編集</button>
+          <button type="button" class="tpl-act tpl-ico" id="tplNew" aria-label="新しく作る" title="新しく作る"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" class="tpl-act tpl-ico" id="tplEdit" aria-label="編集" title="編集"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg></button>
         </div>
         <p class="tpl-hint" id="tplHint" hidden></p>
       </div>
@@ -1150,6 +1173,24 @@
     </div>
   </section>
 
+  <!-- 履歴 -->
+  <section class="card log-card" id="logCard" aria-label="履歴">
+    <button type="button" class="log-head" id="logHead" aria-expanded="false" aria-controls="logBody">
+      <span class="log-title">履歴</span>
+      <span class="log-line" aria-hidden="true"></span>
+      <span class="log-meta" id="logMeta"></span>
+      <span class="log-chev" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    </button>
+    <div class="log-body" id="logBody">
+      <div class="log-inner">
+        <div id="logBox"></div>
+        <button type="button" class="mini-btn share" id="logShare">この記録をシェア</button>
+        <p class="log-cap log-cap-share" id="logShareCap">時刻は入りません（日付・なまえ・時間だけ）</p>
+        <button type="button" class="mini-btn" id="clearLog">履歴をすべて消す</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 管理（カテゴリー・お気に入り）。「あらかじめ用意しておくもの」を、1つにまとめた。上のタブで切りかえる -->
   <section class="card log-card manage-card" id="manageCard" aria-label="管理">
     <button type="button" class="log-head" id="manageHead" aria-expanded="false" aria-controls="manageBody">
@@ -1161,7 +1202,7 @@
       <div class="log-inner">
         <div class="log-seg mg-seg" role="group" aria-label="管理するもの">
           <button type="button" id="mgTabCat" aria-pressed="true">カテゴリー<span class="mg-n" id="mgNCat"></span></button>
-          <button type="button" id="mgTabFav" aria-pressed="false">お気に入り<span class="mg-n" id="mgNFav"></span></button>
+          <button type="button" id="mgTabFav" aria-pressed="false">画像・リンク<span class="mg-n" id="mgNFav"></span></button>
         </div>
         <div id="catPanel">
           <p class="log-cap fav-lead">「勉強」「運動」「家事」のように、カテゴリーを作って、タイマーに付けておくと、履歴が、カテゴリーごとに色分けして、集計されます。<br>行を長押しすると、直したり、消したりできます。</p>
@@ -1206,24 +1247,6 @@
           <p class="tpl-note" id="favNote" role="status" aria-live="polite" hidden></p>
           <p class="log-cap fav-foot">画像は、この端末の中だけに保存されます（ブラウザのデータを消すと、消えます）。リンクを開いている間は、アプリから離れるので、チャイムが鳴りにくいことがあります。</p>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 履歴 -->
-  <section class="card log-card" id="logCard" aria-label="履歴">
-    <button type="button" class="log-head" id="logHead" aria-expanded="false" aria-controls="logBody">
-      <span class="log-title">履歴</span>
-      <span class="log-line" aria-hidden="true"></span>
-      <span class="log-meta" id="logMeta"></span>
-      <span class="log-chev" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-    </button>
-    <div class="log-body" id="logBody">
-      <div class="log-inner">
-        <div id="logBox"></div>
-        <button type="button" class="mini-btn share" id="logShare">この記録をシェア</button>
-        <p class="log-cap log-cap-share" id="logShareCap">時刻は入りません（日付・なまえ・時間だけ）</p>
-        <button type="button" class="mini-btn" id="clearLog">履歴をすべて消す</button>
       </div>
     </div>
   </section>
@@ -1278,7 +1301,7 @@
         <p>このアプリは、日々の暮らしをちょっと便利にするために作られた個人制作のツールです。</p>
         <p>タイマーの時間・音・バイブは、お使いの端末やブラウザの状態によって、ずれたり鳴らなかったりすることがあります。火を使う調理や大切な予定など、安全や約束に関わる場面では、必ずほかの方法でもご確認ください。</p>
         <p>作者（YUCCHI）は、アプリの内容・結果によって生じたいかなる損害についても責任を負いかねます。あらかじめご了承ください。</p>
-        <p>カロリーのめやす（設定でオンにしたとき）は、国立健康・栄養研究所『改訂版 身体活動のメッツ（METs）表』などで公開されている、メッツの値をもとにした、おおよその目安です。「1.05 × メッツ × 時間 × 体重」で計算しています。同じ作業でも、人ややりかたで、数字は変わります。健康や治療の判断には使わないでください。計算は、この端末の中だけで行われ、外には送られません。</p>
+        <p>カロリーのめやす（設定でオンにしたとき）は、国立健康・栄養研究所『改訂版 身体活動のメッツ（METs）表』などで公開されている、メッツの値をもとにした、おおよその目安です。「1.05 × メッツ × 時間 × 体重」で計算しています。歌う・ピアノ弾き語りは、公開表にないため、近い活動をもとにした目安です。同じ作業でも、人ややりかたで、数字は変わります。健康や治療の判断には使わないでください。計算は、この端末の中だけで行われ、外には送られません。</p>
         <p>このアプリのコード・デザインは、作者（YUCCHI）が制作したものです。コードやデザインをそのまま複製・再配布・販売することはご遠慮ください。</p>
       </div>
     </div>
@@ -1289,7 +1312,7 @@
         <span class="data-note-arrow">▼</span>
       </button>
       <div class="data-note-body">
-        <p>設定・タイマーの状態・履歴・お気に入り（リンクや画像）は、この端末のブラウザに保存されます。画像も、この端末の中だけに保存されて、外には送られません。スマホとPCなど、端末が異なると共有されません。</p>
+        <p>設定・タイマーの状態・履歴・画像・リンクは、この端末のブラウザに保存されます。画像も、この端末の中だけに保存されて、外には送られません。スマホとPCなど、端末が異なると共有されません。</p>
         <p>ホーム画面から開く場合と、ブラウザやリンクから開く場合でも、保存は別々になります。</p>
         <p>ブラウザの「履歴を消去」や「キャッシュ削除」を行うと、保存されたデータが消える場合があります。</p>
         <p>📱 ホーム画面に追加してご利用の場合、アップデート後もすぐには最新版に切り替わらないことがあります。反映されない時は、アプリスイッチャーから一度完全に閉じて開き直すか、下のボタンで最新版を読み込み直せます（設定などの保存データが消えることはありません）。</p>
@@ -1320,7 +1343,7 @@
       </button>
       <!-- ===== シェア機能 ここまで（共有マーク） ===== -->
     </div>
-    <div class="last-updated">最終更新：2026.11.14</div>
+    <div class="last-updated">最終更新：2026.11.28</div>
   </div>
 
 </main>
@@ -1414,7 +1437,7 @@ async function shareAppLink() {
   'use strict';
 
   /* 保存キー（一度公開したら変えないこと） */
-  var K = { state: 'tm_state', last: 'tm_last', sound: 'tm_sound', vibe: 'tm_vibe', wake: 'tm_wake', bg: 'tm_bg', quick: 'tm_quick', mode: 'tm_mode', plan: 'tm_plan', name: 'tm_name', nameRep: 'tm_name_rep', log: 'tm_log', logOpen: 'tm_logopen', nameSw: 'tm_name_sw', sw: 'tm_sw', top: 'tm_top', logView: 'tm_logview', tpl: 'tm_tpl', fav: 'tm_fav', favOpen: 'tm_favopen', lsT: 'tm_lst_t', lsR: 'tm_lst_r', sel: 'tm_sel', repCnt: 'tm_repcnt', lsq: 'tm_lsq', nsHide: 'tm_nshide', kcal: 'tm_kcal', mgOpen: 'tm_mgopen', mgTab: 'tm_mgtab', acc: 'tm_acc', cat: 'tm_cat', catSel: 'tm_catsel', catOpen: 'tm_catopen' };
+  var K = { state: 'tm_state', last: 'tm_last', sound: 'tm_sound', vibe: 'tm_vibe', wake: 'tm_wake', bg: 'tm_bg', quick: 'tm_quick', mode: 'tm_mode', plan: 'tm_plan', name: 'tm_name', nameRep: 'tm_name_rep', log: 'tm_log', logOpen: 'tm_logopen', nameSw: 'tm_name_sw', sw: 'tm_sw', top: 'tm_top', logView: 'tm_logview', tpl: 'tm_tpl', fav: 'tm_fav', favOpen: 'tm_favopen', lsT: 'tm_lst_t', lsR: 'tm_lst_r', sel: 'tm_sel', repCnt: 'tm_repcnt', lsq: 'tm_lsq', nsHide: 'tm_nshide', kcal: 'tm_kcal', mgOpen: 'tm_mgopen', mgTab: 'tm_mgtab', acc: 'tm_acc', cat: 'tm_cat', catSel: 'tm_catsel', catOpen: 'tm_catopen', swAtt: 'tm_swatt' };
 
   var MAX_SEC = 24 * 3600 - 1;   // 23:59:59
   var DEFAULT_SEC = 300;         // はじめての人は5分
@@ -1607,7 +1630,7 @@ async function shareAppLink() {
       return clock(st.endAt) + ' に終了';
     }
     if (s === 'wait') return '次は ' + stepName(st.plan, st.idx) + '\nスタートで始めます';
-    if (s === 'paused') return st.mode === 'interval' ? stepName(st.plan, st.idx) + '\n一時停止中' : '一時停止中';
+    if (s === 'paused') return st.mode === 'interval' ? stepName(st.plan, st.idx) + '\nストップ中' : 'ストップ中';
     if (s === 'done') return (st.mode === 'interval' || (st.mode === 'repeat' && st.cnt > 0)) ? 'すべて終わりました' : '時間になりました';
     if (tab === 'interval') {
       if (planFirstMs() < 1000) return '分を入れてください';
@@ -1677,7 +1700,7 @@ async function shareAppLink() {
       if (sw.status === 'running') t = nm + timeStr + '｜くらしのタイマー';
       else if (sw.status === 'stopped') t = nm + timeStr + '（停止中）｜くらしのタイマー';
     } else if (s === 'running') t = (st.mode === 'interval' ? stepName(st.plan, st.idx) + ' ' : nm) + fmt(left) + '｜くらしのタイマー';
-    else if (s === 'paused') t = '一時停止｜くらしのタイマー';
+    else if (s === 'paused') t = 'ストップ中｜くらしのタイマー';
     else if (s === 'wait') t = '次は ' + stepName(st.plan, st.idx) + '｜くらしのタイマー';
     else if (s === 'done') t = nm + '時間です｜くらしのタイマー';
     if (document.title !== t) document.title = t;
@@ -1731,11 +1754,14 @@ async function shareAppLink() {
       mainBtn.textContent = sw.status === 'running' ? 'ストップ' : sw.status === 'stopped' ? '再開' : 'スタート';
       resetBtn.textContent = sw.status === 'stopped' ? '記録する' : 'ラップ';        // 止めたあとは、そのまま記録できる
       resetBtn.disabled = (sw.status === 'idle');
-      swDiscardBtn.hidden = false; swDiscardBtn.classList.toggle('off', sw.status !== 'stopped');
+      swDiscardBtn.hidden = false; swDiscardBtn.classList.toggle('off', sw.status === 'idle');
+      swDiscardBtn.textContent = sw.status === 'running' ? '最初からやり直す' : '記録せずにリセット';
+      swFillAtt(); syncSwCard(); fillCatSelect($('swCat'), catSel.watch, $('swCatDot')); $('swCatHint').hidden = !!cats.length; $('swCat').disabled = !cats.length;
     } else {
-      mainBtn.textContent = { idle: 'スタート', running: '一時停止', paused: '再開', wait: 'スタート', done: 'とめる' }[s];
-      resetBtn.textContent = 'リセット';
-      swDiscardBtn.hidden = true;
+      mainBtn.textContent = { idle: 'スタート', running: 'ストップ', paused: '再開', wait: 'スタート', done: 'とめる' }[s];
+      resetBtn.textContent = s === 'paused' ? '記録する' : 'リセット';              // ストップしたあとは、そのまま記録できる（ストップウォッチと同じ）
+      swDiscardBtn.hidden = false; swDiscardBtn.classList.toggle('off', s !== 'paused' && s !== 'running');
+      swDiscardBtn.textContent = s === 'running' ? '最初からやり直す' : '記録せずにリセット';
       resetBtn.disabled = (s === 'done') || (s === 'idle' && !(accum && tab !== 'interval'));
     }
     chips.forEach(function (c) { c.disabled = false; });
@@ -1745,7 +1771,7 @@ async function shareAppLink() {
     lockEditor(locked);
     syncChips();
     repCountSel.disabled = locked;
-    lsRender();
+    lsRender(); tmFillAtt();
   }
   function refresh() { render(); syncControls(); }
 
@@ -1841,7 +1867,9 @@ async function shareAppLink() {
   function swFinish(record) {                              // record が true なら、履歴に残す
     var el = Math.floor(swElapsed()), n = sw.laps.length, saved = false;
     if (record && (el >= 1000 || n)) {
-      log.push({ e: Date.now(), n: names.watch, s: Math.max(1, Math.round(el / 1000)), ms: el, m: 's', laps: sw.laps.slice(0, 100) });
+      var ent = { e: Date.now(), n: names.watch, s: Math.max(1, Math.round(el / 1000)), ms: el, m: 's', laps: sw.laps.slice(0, 100) };
+      if (catSel.watch && catById(catSel.watch)) ent.g = catSel.watch;                              // 選んでおいたカテゴリーを、記録に付ける
+      log.push(ent);
       logDirty = true; flushLog(); saved = true;
       clearDialName('watch');                                                                       // ストップウォッチも、記録したあとは、なまえの欄を空にする
     }
@@ -1850,7 +1878,20 @@ async function shareAppLink() {
     say(record ? (saved ? '履歴に記録しました（' + fmtSw(el, true) + (n ? '・ラップ' + n + '回' : '') + '）' : '1秒に満たないので、記録せずにリセットしました')
                : '記録せずにリセットしました');
   }
-  swDiscardBtn.addEventListener('click', function () { if (sw.status === 'stopped') swFinish(false); });
+  swDiscardBtn.addEventListener('click', function () {
+    if (tab === 'watch') {
+      if (sw.status === 'stopped') swFinish(false);
+      else if (sw.status === 'running') {                  // 最初からやり直す（0にもどして、そのまま動かす。ラップも消える）
+        sw.startAt = Date.now(); sw.base = 0; sw.laps = [];
+        swSave(); renderLaps(); refresh(); swKick(); startFx(); say('最初からやり直しました');
+      }
+    }
+    else if (st.status === 'paused') { reset(); say('記録せずにリセットしました'); }
+    else if (st.status === 'running') {                    // 最初からやり直す（いまの時間を、はじめにもどして、そのまま動かす。記録は残さない）
+      stopEnv(); st.endAt = Date.now() + st.total; st.remain = st.total;
+      saveState(); startEnv(); refresh(); startFx(); say('最初からやり直しました');
+    }
+  });
 
   /* ---------- タブ ---------- */
   function applyTab() {
@@ -1868,9 +1909,12 @@ async function shareAppLink() {
     var isRep = (tab === 'repeat');                              // くり返しは、定型のボタンなし。自由な間隔だけ入れる
     $('presetBlock').hidden = isRep;
     // 並び：くり返し＝一覧（入力は、入力欄の中だけ）。シンプル＝セット／すぐにスタート／自由に設定／一覧
-    var ord = isRep ? ['lsBlock', 'presetBlock', 'repCountRow']
+    var ord = isRep ? ['repQuick', 'lsBlock', 'presetBlock', 'repCountRow']
                     : ['presetBlock', 'repCountRow', 'lsBlock'];   // シンプルは、セットのボタンが先（すぐ押せるように）。一覧は、いちばん下
     if (blockTimer.getAttribute('data-order') !== ord.join()) { ord.forEach(function (id) { blockTimer.appendChild($(id)); }); blockTimer.setAttribute('data-order', ord.join()); }
+    var ar = $('tmAttRow');                                      // 「画像・リンク」：シンプルは「セット」の中。くり返しは、「セット」が隠れるので、外に出す
+    if (isRep) { if (ar.parentNode !== $('repQuick')) $('repQuick').appendChild(ar); }
+    else if (ar.parentNode !== $('presetBody')) $('presetBody').appendChild(ar);
   }
   function setTab(m) {
     if (m === tab || isLocked()) return;
@@ -1922,7 +1966,8 @@ async function shareAppLink() {
   /* 履歴の見かた：day＝日別／week＝週別／month＝月別／title＝タイトル別 */
   var LOG_VIEWS = ['day', 'week', 'month', 'title'];
   var logView = LOG_VIEWS.indexOf(store.get(K.logView)) >= 0 ? store.get(K.logView) : 'day';
-  var logDay = '', logWeek = '', logMonth = '';     // それぞれ、いま選んでいる日・週・月
+  var logDay = '', logWeek = '', logMonth = '', logDayPicked = false;   // logDayPicked：日別で、自分で日を選んだとき（選んでいないときは、いつも今日）
+       // それぞれ、いま選んでいる日・週・月
   var logShareText = '';                            // 「この記録をシェア」で送る文章（時刻は入れない）
   var logShareBtn = $('logShare'), logShareCap = $('logShareCap');
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -2063,11 +2108,8 @@ async function shareAppLink() {
     var t = document.createElement('span'); t.className = 't' + (showDate ? ' wide' : '');
     t.textContent = (showDate ? (d.getMonth() + 1) + '/' + d.getDate() + ' ' : '') + two(d.getHours()) + ':' + two(d.getMinutes());
     var n = document.createElement('span'); n.className = 'n' + (x.n ? '' : ' none');
-    if (!showDate) {                                                                                // タイトル別では、見出しと同じなまえは出さない
-      var key = (x.n || '').trim() || MODE_NAME[x.m] || 'タイマー';
-      var dot = document.createElement('span'); dot.className = 'ldot'; dot.style.background = catColor(x.g); n.appendChild(dot);
-      var nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = x.n || MODE_NAME[x.m] || 'タイマー'; n.appendChild(nt);
-    }
+    if (!showDate) { var dot = document.createElement('span'); dot.className = 'ldot'; dot.style.background = catColor(x.g); n.appendChild(dot); }   // 色の点は、日別だけ（カテゴリー別は、見出しに色がある）
+    var nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = x.n || MODE_NAME[x.m] || 'タイマー'; n.appendChild(nt);
     var hasLaps = x.m === 's' && x.laps && x.laps.length;
     if (hasLaps) { var lc = document.createElement('span'); lc.className = 'lc'; lc.textContent = 'ラップ' + x.laps.length; n.appendChild(lc); }
     var s = document.createElement('span'); s.className = 'd'; s.textContent = x.m === 's' ? fmtSw(x.ms, true) : label(Math.round(x.s));
@@ -2162,15 +2204,15 @@ async function shareAppLink() {
 
     /* 日別・週別・月別・タイトル別 の切りかえ */
     var seg = mk('div', 'log-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '履歴の見かた');
-    [['day', '日別'], ['week', '週別'], ['month', '月別'], ['title', 'タイトル別']].forEach(function (v) {
+    [['day', '日別'], ['week', '週別'], ['month', '月別'], ['title', 'カテゴリー別']].forEach(function (v) {
       var bt = mk('button', null, v[1]); bt.type = 'button';
       bt.setAttribute('aria-pressed', logView === v[0] ? 'true' : 'false');
-      bt.addEventListener('click', function () { logView = v[0]; logEditEntry = null; logActEntry = null; logActGroup = ''; logEditGroup = ''; store.set(K.logView, logView); renderLog(); });
+      bt.addEventListener('click', function () { if (v[0] === 'day') logDayPicked = false; logView = v[0]; logEditEntry = null; logActEntry = null; logActGroup = ''; logEditGroup = ''; store.set(K.logView, logView); renderLog(); });
       seg.appendChild(bt);
     });
     logBox.appendChild(seg);
     if (logView === 'day' || logView === 'title') {                // 1件ずつ直せるのは、日別・タイトル別（週別・月別は、まとめた数字なので出さない）
-      logBox.appendChild(mk('p', 'log-cap log-lp-hint', logView === 'title' ? 'なまえを長押しすると、そのなまえの記録を、まとめて直したり、消したりできます（ひらいた中の1件ずつも、長押しで直せます）' : '行を長押しすると、なまえ・カテゴリーを直したり、消したりできます'));
+      logBox.appendChild(mk('p', 'log-cap log-lp-hint', logView === 'title' ? 'カテゴリーをタップすると、中の記録がひらきます（1件ずつ長押しで、なまえ・カテゴリーを直したり、消したりできます）' : '行を長押しすると、なまえ・カテゴリーを直したり、消したりできます'));
     } else { logEditEntry = null; logActEntry = null; logActGroup = ''; logEditGroup = ''; }
     if (kcal.on && !(kcal.w > 0) && cats.some(function (c) { return c.m > 0; })) logBox.appendChild(mk('p', 'kcal-hint', '体重を入れると、カロリーのめやすが出ます（下の「設定」で入れられます）'));
     function select(options, current, cap, onChange) {       // 「記録した○を選ぶ」のプルダウン
@@ -2197,16 +2239,20 @@ async function shareAppLink() {
     }
 
     if (logView === 'day') {
-      if (!days.some(function (d) { return d.key === logDay; })) logDay = days[0].key;     // はじめは、いちばん新しい日
-      select(days.map(function (d) { return [d.key, dayLabel(d.date, now) + '　' + d.items.length + '件']; }), logDay, '記録した日を選ぶ', function (v) { logDay = v; });
-      var day = days.filter(function (d) { return d.key === logDay; })[0];
+      var todayKey = dayKey(now), dayList = days;
+      if (days[0].key !== todayKey) { dayList = [{ key: todayKey, date: now, total: 0, items: [] }].concat(days); }   // 今日の記録がまだなくても、「今日」を、いちばん上に出す
+      if (!logDayPicked) logDay = todayKey;                                              // 自分で選ぶまでは、いつも今日
+      if (!dayList.some(function (d) { return d.key === logDay; })) logDay = todayKey;
+      select(dayList.map(function (d) { return [d.key, dayLabel(d.date, now) + '　' + d.items.length + '件']; }), logDay, '記録した日を選ぶ', function (v) { logDay = v; logDayPicked = (v !== todayKey); });
+      var day = dayList.filter(function (d) { return d.key === logDay; })[0];
       var head = mk('div', 'log-day');
       head.appendChild(mk('span', null, dayLabel(day.date, now))); head.appendChild(mk('span', null, '合計 ' + label(day.total) + (kcalSum(day.items) > 0 ? ' ・ ' + kcalText(kcalSum(day.items)) : '')));
       var list = mk('div', 'log-list'); list.appendChild(head);
       list.appendChild(ratioBar(aggCats(day.items), day.total));                  // その日の、カテゴリーごとの割合の帯
       day.items.forEach(function (x) { entryRow(x, false, list); });
+      if (!day.items.length) list.appendChild(mk('p', 'log-empty', 'この日の記録は、まだありません'));
       logBox.appendChild(list);
-      logShareText = shareHead() + fmtMDW(day.date, now) + 'の記録\n' + aggLines(day.items) + '\n合計 ' + label(day.total) + shareTail();
+      logShareText = day.items.length ? shareHead() + fmtMDW(day.date, now) + 'の記録\n' + aggLines(day.items) + '\n合計 ' + label(day.total) + shareTail() : '';
 
     } else if (logView === 'week' || logView === 'month') {
       var isW = logView === 'week', periods = isW ? weeks : months;
@@ -2228,37 +2274,31 @@ async function shareAppLink() {
       logShareText = shareHead() + rangeText + 'の記録\n合計 ' + label(P.total) + '（' + P.count + '件）\n\n【カテゴリー別】\n' + aggCatLines(P.items) + shareTail();
 
     } else {
-      logBox.appendChild(mk('div', 'log-cap', '長く使った順に、なまえごとにまとめています'));
+      logBox.appendChild(mk('div', 'log-cap', '長く使った順に、カテゴリーごとにまとめています'));
       var tl = mk('div', 'log-list');
-      var gsAll = aggTitles(sorted), totAll = gsAll.reduce(function (s, g) { return s + g.total; }, 0);
-      gsAll.forEach(function (g) { g.color = catColor(g.items[0].g); });                  // そのなまえの、いちばん新しい記録のカテゴリーの色
+      var gsAll = aggCats(sorted), totAll = gsAll.reduce(function (s, g) { return s + g.total; }, 0);
       tl.appendChild(ratioBar(gsAll, totAll));
       gsAll.forEach(function (g) {
-        var open = !!logTitleOpen[g.name];
+        var okey = 'c:' + g.id, open = !!logTitleOpen[okey];
         var hd2 = mk('button', 'ttl'); hd2.type = 'button'; hd2.setAttribute('aria-expanded', open ? 'true' : 'false');
         var dot2 = mk('span', 'ldot'); dot2.style.background = g.color; hd2.appendChild(dot2);
         var left = mk('span', 'ttl-l');
-        left.appendChild(mk('span', 'ttl-n' + (g.none ? ' none' : ''), g.name));
+        left.appendChild(mk('span', 'ttl-n' + (g.id ? '' : ' none'), g.name));
         var ld = new Date(g.items[0].e); left.appendChild(mk('span', 'ttl-s', g.count + '回 ・ ' + pctText(g.total, totAll) + ' ・ 最近 ' + (ld.getMonth() + 1) + '/' + ld.getDate()));
-        var tk = kcalSum(g.items); if (tk > 0) left.appendChild(mk('span', 'ttl-s ttl-k', kcalText(tk)));         // カロリーのめやす（そのなまえの、全部の記録の合計）
+        var tk = kcalSum(g.items); if (tk > 0) left.appendChild(mk('span', 'ttl-s ttl-k', kcalText(tk)));         // カロリーのめやす（そのカテゴリーの、全部の記録の合計）
         hd2.appendChild(left); hd2.appendChild(mk('span', 'ttl-t', label(g.total)));
         var ch = mk('span', 'ttl-c', '›'); ch.setAttribute('aria-hidden', 'true'); hd2.appendChild(ch);
         var body = mk('div', 'ttl-body'); body.hidden = !open;
         g.items.forEach(function (x) { entryRow(x, true, body); });
         hd2.addEventListener('click', function () {
-          if (lpActive || Date.now() < lpBlockUntil) return;                                  // 長押しのあとの指はなしでは、ひらかない
-          var o = body.hidden; body.hidden = !o; logTitleOpen[g.name] = o; hd2.setAttribute('aria-expanded', o ? 'true' : 'false');
+          var o = body.hidden; body.hidden = !o; logTitleOpen[okey] = o; hd2.setAttribute('aria-expanded', o ? 'true' : 'false');
         });
-        attachLongPress(hd2, function () { openGroupActs(g.name); }, false);                  // なまえを長押し（PCは、右クリック／Shift＋Enter）→ そのなまえの記録を、まとめて「直す」「消す」
-        if (logActGroup === g.name) hd2.classList.add('act-open');
         tl.appendChild(hd2);
-        if (logActGroup === g.name) tl.appendChild(buildGroupActs(g));
-        if (logEditGroup === g.name) tl.appendChild(buildGroupForm(g));
         tl.appendChild(body);
       });
       logBox.appendChild(tl);
       var allTotal = sorted.reduce(function (s, x) { return s + x.s; }, 0);
-      logShareText = shareHead() + 'これまでの記録（なまえ別）\n' + aggLines(sorted) + '\n合計 ' + label(allTotal) + shareTail();
+      logShareText = shareHead() + 'これまでの記録（カテゴリー別）\n' + aggCatLines(sorted) + '\n合計 ' + label(allTotal) + shareTail();
     }
   }
   logShareBtn.addEventListener('click', async function () {       // 時刻は入れずに、シェア（スマホ＝標準のシェア画面／パソコン＝コピー）
@@ -2269,6 +2309,7 @@ async function shareAppLink() {
   });
 
   function setLogOpen(on) {
+    if (on) logDayPicked = false;                       // ひらくたびに、日別は今日から
     logCard.classList.toggle('open', on);
     logHead.setAttribute('aria-expanded', on ? 'true' : 'false');
   }
@@ -2378,10 +2419,16 @@ async function shareAppLink() {
   var CAT_MAX = 20, CAT_NAME_MAX = 12;
   /* カロリーのめやす：メッツ（国立健康・栄養研究所『改訂版 身体活動のメッツ（METs）表』などの公開資料をもとにした目安）。順番・idは変えない（カテゴリーに、idを保存しているため） */
   var MET_PRESETS = [                                // [id, 表示名, メッツ]。出典：厚生労働省『健康づくりのための身体活動基準2013』参考資料「生活活動のメッツ表」「運動のメッツ表」（国立健康・栄養研究所『改訂版 身体活動のメッツ（METs）表』）。idは変えない（カテゴリーに、idを保存しているため）。順番は、変えてよい
-    ['laundry', '洗濯（干す・たたむ）', 2.0], ['dish', '皿洗い', 1.8], ['cook', '料理・食事のしたく', 2.0], ['tidy', '植物の水やり・子どもの世話', 2.5], ['vac', '掃除機・床掃き', 3.3], ['bath', 'お風呂掃除・モップがけ', 3.5], ['garden', '庭の草むしり', 3.5],
-    ['walk', 'ふつうに歩く（買い物・犬の散歩）', 3.0], ['walk2', '散歩（ほどほどの速さ）', 3.5], ['stairs', '階段を上る（ゆっくり）', 4.0], ['ebike', '電動アシスト自転車', 3.0], ['bikeeasy', '自転車（ゆっくり・楽に）', 3.5], ['bike', '自転車（ふつう・通勤）', 4.0], ['play', '子どもと遊ぶ（歩く・走る、ふつう）', 3.5], ['playhard', '子どもと遊ぶ（活発に）', 5.8],
-    ['stretch', 'ストレッチ', 2.3], ['yoga', 'ヨガ', 2.5], ['pilates', 'ピラティス・太極拳', 3.0], ['light', '軽い筋トレ・体操', 3.5], ['radio', 'ラジオ体操第1', 4.0], ['pyoga', 'パワーヨガ', 4.0], ['muscle', '筋トレ（スクワットなど）', 5.0],
+    ['laundry', '洗濯（干す・たたむ）', 2.0], ['dish', '皿洗い', 1.8], ['cook', '料理・食事のしたく', 2.0], ['tidy', '植物の水やり', 2.5], ['vac', '掃除機・床掃き', 3.3], ['bath', 'お風呂掃除・モップがけ', 3.5], ['garden', '庭の草むしり', 3.5],
+    ['walk', 'ふつうに歩く（買い物・犬の散歩）', 3.0], ['walk2', '散歩（ほどほどの速さ）', 3.5], ['stairs', '階段を上る（ゆっくり）', 4.0], ['ebike', '電動アシスト自転車', 3.0], ['bikeeasy', '自転車（ゆっくり・楽に）', 3.5], ['bike', '自転車（ふつう・通勤）', 4.0],
+    ['knit', '編み物・手芸（座って）', 1.5], ['stretch', 'ストレッチ', 2.3], ['yoga', 'ヨガ', 2.5], ['pilates', 'ピラティス・太極拳', 3.0], ['light', '軽い筋トレ・体操', 3.5], ['radio', 'ラジオ体操第1', 4.0], ['pyoga', 'パワーヨガ', 4.0], ['muscle', '筋トレ（スクワットなど）', 5.0],
+    ['sing', '歌う（立って）', 2.0], ['piano', 'ピアノ演奏', 2.3], ['pianosing', 'ピアノ弾き語り', 2.5],
     ['jog', 'ゆっくりジョギング', 6.0], ['run', 'ジョギング', 7.0], ['aero', 'エアロビクス', 7.3]];
+  var MET_GROUPS = [                                 // 「活動のめやす」の分け方（表示の順番）。idは、上の MET_PRESETS のもの。新しい項目は、ここにも足す
+    ['家事系', ['laundry', 'dish', 'cook', 'tidy', 'vac', 'bath', 'garden']],
+    ['運動系', ['walk', 'walk2', 'stairs', 'ebike', 'bikeeasy', 'bike', 'stretch', 'yoga', 'pilates', 'light', 'radio', 'pyoga', 'muscle', 'jog', 'run', 'aero']],
+    ['趣味系', ['knit', 'sing', 'piano', 'pianosing']]
+  ];
   var kcal = { on: false, w: 0, net: false };       // 設定：カロリーのめやす（はじめはオフ）／体重(kg)／活動で増えたぶんだけ
   function readKcal() {
     try { var o = JSON.parse(store.get(K.kcal) || '{}') || {}, w = Number(o.w); return { on: o.on === true, w: (w >= 20 && w <= 200) ? Math.round(w * 10) / 10 : 0, net: o.net === true }; } catch (e) { return { on: false, w: 0, net: false }; }
@@ -2396,7 +2443,7 @@ async function shareAppLink() {
   function kcalSum(items) { var t = 0; items.forEach(function (x) { t += kcalOf(x); }); return t; }
   function kcalText(v) { return v > 0 ? '約' + Math.max(1, Math.round(v)) + 'kcal' : ''; }
   var cats = [];                                    // [{ id, n:なまえ, c:色の番号（0〜11） }]
-  var catSel = { timer: '', repeat: '' };           // いま選んでいるカテゴリー（シンプル・くり返しのタイマー）
+  var catSel = { timer: '', repeat: '', watch: '' };   // いま選んでいるカテゴリー（シンプル・くり返しのタイマー・ストップウォッチ）
   function readCats() {
     try {
       var a = JSON.parse(store.get(K.cat) || '[]');
@@ -2410,7 +2457,7 @@ async function shareAppLink() {
     } catch (e) { return []; }
   }
   function saveCats() { store.set(K.cat, JSON.stringify(cats)); }
-  function readCatSel() { try { var o = JSON.parse(store.get(K.catSel) || '{}') || {}; return { timer: typeof o.timer === 'string' ? o.timer.slice(0, 40) : '', repeat: typeof o.repeat === 'string' ? o.repeat.slice(0, 40) : '' }; } catch (e) { return { timer: '', repeat: '' }; } }
+  function readCatSel() { try { var o = JSON.parse(store.get(K.catSel) || '{}') || {}; return { timer: typeof o.timer === 'string' ? o.timer.slice(0, 40) : '', repeat: typeof o.repeat === 'string' ? o.repeat.slice(0, 40) : '', watch: typeof o.watch === 'string' ? o.watch.slice(0, 40) : '' }; } catch (e) { return { timer: '', repeat: '', watch: '' }; } }
   function saveCatSel() { store.set(K.catSel, JSON.stringify(catSel)); }
   function catById(id) { for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i]; return null; }
   function catColor(id) { var c = id ? catById(id) : null; return c ? RATIO_COLORS[c.c] : RATIO_OTHER; }
@@ -2481,7 +2528,16 @@ async function shareAppLink() {
     renderSwatches(); catForm.hidden = false; catSay('');
     catMetBox.hidden = !kcal.on;                                                         // 「活動のめやす」は、設定でカロリーをオンにしたときだけ
     var ms = $('catMet'); ms.textContent = '';
-    [['', 'なし（カロリーは出さない）']].concat(MET_PRESETS.map(function (x) { return [x[0], x[1] + '（' + x[2].toFixed(1) + 'メッツ）']; })).concat([['custom', '自分で数字を入れる…']]).forEach(function (o) { var op = mk('option', null, o[1]); op.value = o[0]; ms.appendChild(op); });
+    var addOpt = function (parent, v, t) { var op = mk('option', null, t); op.value = v; parent.appendChild(op); };
+    addOpt(ms, '', 'なし（カロリーは出さない）');
+    var shown = {};
+    MET_GROUPS.forEach(function (gr) {                                                   // 家事系・運動系・趣味系に分けて出す（この順番）
+      var og = document.createElement('optgroup'); og.label = gr[0];
+      MET_PRESETS.forEach(function (x) { if (gr[1].indexOf(x[0]) >= 0) { addOpt(og, x[0], x[1] + '（' + x[2].toFixed(1) + 'メッツ）'); shown[x[0]] = 1; } });
+      if (og.children.length) ms.appendChild(og);
+    });
+    MET_PRESETS.forEach(function (x) { if (!shown[x[0]]) addOpt(ms, x[0], x[1] + '（' + x[2].toFixed(1) + 'メッツ）'); });   // どの分けにも入っていないものは、そのまま下に
+    addOpt(ms, 'custom', '自分で数字を入れる…');
     ms.value = c && c.m > 0 ? (c.mk && Array.prototype.some.call(ms.options, function (o) { return o.value === c.mk; }) ? c.mk : 'custom') : '';
     $('catMetCustom').value = (c && c.m > 0 && ms.value === 'custom') ? String(c.m) : '';
     $('catMetCustomRow').hidden = ms.value !== 'custom';
@@ -2512,6 +2568,7 @@ async function shareAppLink() {
     function drop(steps) { (steps || []).forEach(function (s) { if (s.g === id) delete s.g; }); }       // 付けていたものも、はずす（履歴の記録は、残る＝未分類になる）
     drop(plan.steps); tpls.forEach(function (t) { drop(t.steps); }); if (st.plan) drop(st.plan.steps);
     ['timer', 'repeat'].forEach(function (k) { lsItems[k].forEach(function (it) { if (it.g === id) delete it.g; }); saveLs(k); if (catSel[k] === id) catSel[k] = ''; });
+    if (catSel.watch === id) { catSel.watch = ''; saveCatSel(); }
     saveCatSel(); if (st.g === id) st.g = '';
     savePlan(); saveTpls(); saveState();
     catSay('「' + nm + '」を消しました'); catChanged();
@@ -2728,35 +2785,81 @@ async function shareAppLink() {
 
 
   /* ダイヤルのカード：いまのステップに付けたお気に入りを、開くボタンで出す（休憩になったら出る。「タップで次へ」の待機中は、次のステップ） */
-  var shownAttach = '';
+  var shownAttach = '', attachStart = false;                    // attachStart：まだスタートしていないとき、「開く」を押すと、スタートも一緒にする
   function attachNow() {
-    if ((st.mode === 'timer' || st.mode === 'repeat') && st.a && (st.status === 'running' || st.status === 'paused')) return favById(st.a);
+    if (tab === 'watch') {                                       // ストップウォッチ：「開くもの」で選んだ画像・リンク
+      var fw = swAtt ? favById(swAtt) : null;
+      return fw ? { f: fw, start: sw.status === 'idle' } : null;
+    }
+    if ((st.mode === 'timer' || st.mode === 'repeat') && st.a && (st.status === 'running' || st.status === 'paused')) { var f1 = favById(st.a); return f1 ? { f: f1, start: false } : null; }
     if (st.mode === 'interval' && st.plan && (st.status === 'running' || st.status === 'paused' || st.status === 'wait')) {
       var s = st.plan.steps[st.idx];
-      if (s && s.a) return favById(s.a);
+      if (s && s.a) { var f2 = favById(s.a); return f2 ? { f: f2, start: false } : null; }
     }
+    if (st.status === 'idle' && (tab === 'timer' || tab === 'repeat') && selAtt[tab]) { var f3 = favById(selAtt[tab]); return f3 ? { f: f3, start: true } : null; }   // まだ動いていないとき：開くと、スタートも一緒
     return null;
   }
+  function startWithOpen() {                                     // 「開く」を押したとき、いっしょにスタート。始められたら true
+    if (tab === 'watch') { swMain(); return sw.status === 'running'; }
+    if (!(st.total >= 1000)) { say('時間を入れてください'); return false; }
+    startFromTab(); return st.status === 'running';
+  }
   function syncAttach() {
-    var f = attachNow(), key = f ? [f.id, f.t, f.u, f.n].join('|') : '';
+    var r = attachNow(), f = r && r.f, key = f ? [f.id, f.t, f.u, f.n].join('|') : '';
+    attachStart = !!(r && r.start);
     if (key === shownAttach) return;
     shownAttach = key; attachRow.textContent = '';
     if (!f) { attachRow.hidden = true; return; }
     var el, verb = f.t === 'l' ? 'を開く' : 'を見る';
-    if (f.t === 'l') { el = document.createElement('a'); el.href = f.u; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
-    else { el = document.createElement('button'); el.type = 'button'; el.addEventListener('click', function () { openViewer(f); }); }
+    if (f.t === 'l') {
+      el = document.createElement('a'); el.href = f.u; el.target = '_blank'; el.rel = 'noopener noreferrer';
+      el.addEventListener('click', function (e) { if (attachStart) { attachStart = false; if (!startWithOpen()) e.preventDefault(); } });
+    } else {
+      el = document.createElement('button'); el.type = 'button';
+      el.addEventListener('click', function () { if (attachStart) { attachStart = false; startWithOpen(); } openViewer(f); });
+    }
     el.className = 'attach-btn';
     el.appendChild(mk('span', 'at-pre', '「')); el.appendChild(mk('span', 'at-name', favLabel(f))); el.appendChild(mk('span', 'at-post', '」' + verb));   // 長いなまえは、なまえだけを「…」にする
     attachRow.appendChild(el); attachRow.hidden = false;
   }
+  function syncSwCard() {                                          // ストップウォッチのカード全体の開閉（閉じているとき、見出しの横に、カテゴリー名を出す）
+    var on = accOpen.wcard !== false;
+    $('swCardHead').setAttribute('aria-expanded', on ? 'true' : 'false'); $('swCardBody').hidden = !on;
+    $('swCardMeta').textContent = (!on && catSel.watch && catById(catSel.watch)) ? catName(catSel.watch) : '';
+  }
+  $('swCardHead').addEventListener('click', function () { accOpen.wcard = accOpen.wcard === false; saveAcc(); syncSwCard(); });
+  var tmAttSel = $('tmAtt'), tmAttSig = '';                      // タイマー（シンプル・くり返し）の「開くもの」：一覧に保存しなくても、その場で選べる（一覧の入力欄の「開くもの」と、同じもの）
+  function tmFillAtt() {
+    if (tab === 'watch' || tab === 'interval') return;
+    var k = lsK(), sig = JSON.stringify(favs.map(function (f) { return [f.id, f.t, f.n]; }));
+    if (sig !== tmAttSig) {
+      tmAttSig = sig; tmAttSel.textContent = '';
+      var o0 = mk('option', null, 'なし'); o0.value = ''; tmAttSel.appendChild(o0);
+      favs.forEach(function (f) { var o = mk('option', null, kindLabel(f) + '：' + favLabel(f)); o.value = f.id; tmAttSel.appendChild(o); });
+    }
+    var cur = selAtt[k];
+    tmAttSel.value = cur && favById(cur) ? cur : '';
+    tmAttSel.disabled = !favs.length || st.status !== 'idle'; $('tmAttHint').hidden = !!favs.length;
+  }
+  tmAttSel.addEventListener('change', function () { var k = lsK(); selAtt[k] = tmAttSel.value; saveSel(); lsHideConfirm(); lsRender(); syncAttach(); });
+  var swAtt = '';                                                // ストップウォッチで開く画像・リンク（保存：tm_swatt）
+  var swAttSel = $('swAtt');
+  function swFillAtt() {
+    swAttSel.textContent = '';
+    var o0 = mk('option', null, 'なし'); o0.value = ''; swAttSel.appendChild(o0);
+    favs.forEach(function (f) { var o = mk('option', null, kindLabel(f) + '：' + favLabel(f)); o.value = f.id; swAttSel.appendChild(o); });
+    if (swAtt && !favById(swAtt)) swAtt = '';
+    swAttSel.value = swAtt; swAttSel.disabled = !favs.length || sw.status !== 'idle'; $('swAttHint').hidden = !!favs.length;
+  }
+  swAttSel.addEventListener('change', function () { swAtt = swAttSel.value; store.set(K.swAtt, swAtt); syncAttach(); });
 
   /* ---------- シンプル・くり返しの「一覧」（なまえ・時間・お気に入りを保存） ---------- */
   var LS_MAX = 8;
-  var lsItems = { timer: [], repeat: [] };                    // [{ n:なまえ, s:秒, a:お気に入りの番号 }]
+  var lsItems = { timer: [], repeat: [] };                    // [{ n:なまえ, s:秒, a:画像・リンクの番号 }]
   function lsFresh() { return { editing: false, editIdx: -1, base: null, newOpen: false, newTitle: '', flash: -1 }; }
   var lsUI = { timer: lsFresh(), repeat: lsFresh() };
-  var accOpen = { timer: false, repeat: false, interval: false, preset: true, free: false, cat: false };      // 一覧を、ひらいているか（ふだんは、見出しだけ。タブごとに覚える）
-  function readAcc() { try { var o = JSON.parse(store.get(K.acc) || '{}') || {}; return { timer: o.timer === true, repeat: o.repeat === true, interval: o.interval === true, preset: o.preset !== false, free: o.free === true, cat: o.cat === true }; } catch (e) { return { timer: false, repeat: false, interval: false, preset: true, free: false, cat: false }; } }
+  var accOpen = { timer: false, repeat: false, interval: false, preset: true, free: false, cat: false, wcard: true };      // 一覧を、ひらいているか（ふだんは、見出しだけ。タブごとに覚える）
+  function readAcc() { try { var o = JSON.parse(store.get(K.acc) || '{}') || {}; return { timer: o.timer === true, repeat: o.repeat === true, interval: o.interval === true, preset: o.preset !== false, free: o.free === true, cat: o.cat === true, wcard: o.wcard !== false }; } catch (e) { return { timer: false, repeat: false, interval: false, preset: true, free: false, cat: false, wcard: true }; } }
   function saveAcc() { store.set(K.acc, JSON.stringify(accOpen)); }
   function syncAcc() {
     var kk = lsK();
@@ -2773,7 +2876,7 @@ async function shareAppLink() {
   $('tplHead').addEventListener('click', function () { accOpen.interval = !accOpen.interval; saveAcc(); syncAcc(); });
   $('presetHead').addEventListener('click', function () { accOpen.preset = !accOpen.preset; saveAcc(); syncAcc(); });
   var lsQ = { timer: true, repeat: true };                  // 一覧の「すぐにスタート」（いまの入力の分。保存した項目ごとに持つ）
-  var selAtt = { timer: '', repeat: '' };                     // いま選んでいる「開くもの」（お気に入りの番号）
+  var selAtt = { timer: '', repeat: '' };                     // いま選んでいる「開くもの」（画像・リンクの番号）
   var lsPending = null, lsSig = '', lsAttSig = '';
   var lsCountSel = $('lsCount');
   var lsName = $('lsName'), lsH = $('lsH'), lsM = $('lsM'), lsS = $('lsS'), lsAttSel = $('lsAtt'), lsNoteEl = $('lsNote');
@@ -2844,7 +2947,7 @@ async function shareAppLink() {
   function lsBuildChips(k) {
     var u = lsUI[k], items = lsItems[k], box = $('lsBox'), locked = isLocked();
     box.textContent = ''; box.classList.toggle('editing', u.editing);
-    if (!items.length) box.appendChild(mk('p', 'tpl-empty', 'まだありません。「＋ 新しく作る」で、よく使うものを入れておけます。'));
+    if (!items.length) box.appendChild(mk('p', 'tpl-empty', 'まだありません。「＋」で、よく使うものを入れておけます。'));
     items.forEach(function (it, i) {
       var item = mk('div', 'tpl-item'), b = mk('button', 'tpl-btn'); b.type = 'button'; b.title = lsDetail(k, it);
       if (it.g && catById(it.g)) { var cd2 = mk('i', 'cdot'); cd2.style.background = catColor(it.g); cd2.style.width = cd2.style.height = '10px'; cd2.style.marginRight = '6px'; cd2.style.verticalAlign = 'baseline'; b.appendChild(cd2); }
@@ -2876,7 +2979,14 @@ async function shareAppLink() {
     lsAttSel.disabled = !favs.length; $('lsAttHint').hidden = !!favs.length;
   }
   var lsLastK = '';
+  var PEN_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1z"/><path d="M14 7l3 3"/></svg>';
+  function setEditIcon(btn, editing) {                // 編集＝えんぴつのマーク／編集中＝「完了」の文字（マークだけだと、わかりにくいので）
+    btn.textContent = ''; btn.classList.toggle('is-text', !!editing);
+    if (editing) btn.textContent = '完了'; else btn.innerHTML = PEN_SVG;
+    btn.setAttribute('aria-label', editing ? '完了' : '編集'); btn.title = editing ? '完了' : '編集';
+  }
   function lsRender() {
+    tmFillAtt();                                         // 画面の「開くもの」も、そろえる（一覧の項目をタップしたときなど）
     syncAcc();
     var k = lsK(), u = lsUI[k], items = lsItems[k], locked = isLocked(), open = lsEditorOpen(k);
     if (lsLastK !== k) {                                          // シンプル⇔くり返しで、知らせ・確認の枠を、持ちこさない（2つで、同じ部品を使っているため）
@@ -2886,7 +2996,7 @@ async function shareAppLink() {
     $('lsTitle').textContent = k === 'repeat' ? 'くり返し一覧' : 'シンプル一覧';
     var sig = JSON.stringify([k, items, u.editing, u.editIdx, locked, favs.map(function (f) { return f.id + f.n; })]);
     if (sig !== lsSig) { lsSig = sig; lsBuildChips(k); }
-    $('lsEdit').hidden = !items.length && !u.editing; $('lsEdit').textContent = u.editing ? '完了' : '編集';
+    $('lsEdit').hidden = !items.length && !u.editing; setEditIcon($('lsEdit'), u.editing);
     $('lsNew').disabled = locked; $('lsEdit').disabled = locked;
     var hint = (u.editing && u.editIdx < 0) ? '直したいものをタップしてください（×で消せます）' : '';
     $('lsHint').textContent = hint; $('lsHint').hidden = !hint;
@@ -2897,10 +3007,11 @@ async function shareAppLink() {
     // 入力欄をひらいている間は、同じ内容を入れる下の欄（時間・回数）は、かくす（入力画面が2つになって、まぎらわしいため）
     // くり返しは、インターバルと同じ形：間隔と回数は、入力欄の中だけで入れる（ふだんは、一覧・要約・すぐにスタートだけ）。シンプルは、セットのボタンと「自由に設定」もある
     var isRepK = (k === 'repeat');
-    $('freeBlock').hidden = open || isRepK; $('catBlock').hidden = open || isRepK; $('quickRow').hidden = open || isRepK;      // くり返しは、「すぐにスタート」も入力欄の中（一覧の項目ごと）
+    $('freeBlock').hidden = open || isRepK; $('catBlock').hidden = open || isRepK; $('quickRow').hidden = open || isRepK; $('tmAttRow').hidden = open; $('repQuick').hidden = !isRepK || open;      // くり返しは、「すぐにスタート」も入力欄の中（一覧の項目ごと）
     $('repCountRow').hidden = true;
     // シンプルのカテゴリー欄（セットのボタン・自由設定のタイマーに付ける）
     fillCatSelect($('catMain'), catSel.timer, $('catMainDot'));
+    fillCatSelect($('repCat'), catSel.repeat, $('repCatDot')); $('repCatHint').hidden = !!cats.length; $('repCat').disabled = !cats.length;
     $('catMainHint').hidden = !!cats.length; $('catMain').disabled = !cats.length;
     var cm = $('catAccMeta'); cm.textContent = '';
     if (catSel.timer && catById(catSel.timer)) { var md = mk('i', 'mdot'); md.style.background = catColor(catSel.timer); cm.appendChild(md); cm.appendChild(document.createTextNode(catName(catSel.timer))); }
@@ -2993,7 +3104,7 @@ async function shareAppLink() {
     var k = lsK(); if (isLocked() || !lsValid(k)) return;
     var it = lsItemFromCur(k), lbl = lsLabel(k, it), dup = lsFindLabel(k, lbl);
     if (dup >= 0) { lsAsk({ idx: dup, item: it }, '「' + lbl + '」は、すでに保存されています。上書き保存しますか？' + LS_OVER, 'なまえを変える'); return; }
-    if (lsItems[k].length >= LS_MAX) { lsSay('保存できるのは' + LS_MAX + 'つまでです。「編集」で、いらないものを消してください'); return; }
+    if (lsItems[k].length >= LS_MAX) { lsSay('保存できるのは' + LS_MAX + 'つまでです。鉛筆のボタンで、いらないものを消してください'); return; }
     lsCommit(k, it, -1, '保存しました。上の「' + (k === 'repeat' ? 'くり返し一覧' : 'シンプル一覧') + '」に追加されました');
   });
   $('lsSaveOver').addEventListener('click', function () {        // 編集中の「上書き保存」
@@ -3012,7 +3123,7 @@ async function shareAppLink() {
     }
     var dup = lsFindLabel(k, lbl);
     if (dup >= 0) { lsAsk({ idx: dup, item: it }, '「' + lbl + '」は、すでに保存されています。上書き保存しますか？（これまでの内容は、いまの内容に置きかわります。編集していた「' + orig + '」は、そのまま残ります）', 'なまえを変える'); return; }
-    if (lsItems[k].length >= LS_MAX) { lsSay('保存できるのは' + LS_MAX + 'つまでです。「編集」で、いらないものを消してください'); return; }
+    if (lsItems[k].length >= LS_MAX) { lsSay('保存できるのは' + LS_MAX + 'つまでです。鉛筆のボタンで、いらないものを消してください'); return; }
     lsCommit(k, it, -1, '別名で保存しました（「' + orig + '」は、そのまま残っています）');
   });
   $('lsConfirmYes').addEventListener('click', function () { if (!lsPending || isLocked()) return; var pd = lsPending, k = lsK(); lsCommit(k, pd.item, pd.idx, '上書き保存しました'); });
@@ -3042,6 +3153,8 @@ async function shareAppLink() {
   });
   $('lsQuick').addEventListener('change', function () { var k = lsK(); lsQ[k] = $('lsQuick').checked; saveLsq(); lsHideConfirm(); lsRender(); });
   $('lsCat').addEventListener('change', function () { var k = lsK(); catSel[k] = $('lsCat').value; saveCatSel(); lsHideConfirm(); lsRender(); });
+  $('swCat').addEventListener('change', function () { catSel.watch = $('swCat').value; saveCatSel(); syncSwCard(); });
+  $('repCat').addEventListener('change', function () { catSel.repeat = $('repCat').value; saveCatSel(); lsRender(); });
   $('catMain').addEventListener('change', function () { catSel.timer = $('catMain').value; saveCatSel(); lsRender(); });
   lsAttSel.addEventListener('change', function () { var k = lsK(); selAtt[k] = lsAttSel.value; saveSel(); lsHideConfirm(); lsRender(); });
 
@@ -3126,7 +3239,7 @@ async function shareAppLink() {
       var u2 = document.createElement('span'); u2.className = 'unit'; u2.textContent = '秒';
       mw.appendChild(mn); mw.appendChild(u); mw.appendChild(sc); mw.appendChild(u2);                // 「25 分 30 秒」をひとつの枠に
       row.appendChild(nm); row.appendChild(mw); row.appendChild(del);
-      if (s.a && !favById(s.a)) delete s.a;                      // 消されたお気に入りは、はずす
+      if (s.a && !favById(s.a)) delete s.a;                      // 消された画像・リンクは、はずす
       if (s.g && !catById(s.g)) delete s.g;                      // 消されたカテゴリーは、はずす
       var swc = mk('label', 'att-sel');                          // カテゴリー（ステップごと）
       if (cats.length) {
@@ -3137,11 +3250,11 @@ async function shareAppLink() {
       var att = mk('div', 'step-att'), tag = mk('span', 'att-tag'), sw2 = mk('label', 'att-sel');
       if (favs.length) {
         sw2.appendChild(mk('span', null, 'このステップで開く'));
-        var sel = mk('select', 'st-att'); sel.setAttribute('data-i', i); sel.setAttribute('aria-label', (i + 1) + 'つ目のステップで開くお気に入り');
+        var sel = mk('select', 'st-att'); sel.setAttribute('data-i', i); sel.setAttribute('aria-label', (i + 1) + 'つ目のステップで開く画像・リンク');
         var o0 = mk('option', null, 'なし'); o0.value = ''; sel.appendChild(o0);
         favs.forEach(function (f) { var o = mk('option', null, kindLabel(f) + '：' + favLabel(f)); o.value = f.id; sel.appendChild(o); });
         sel.value = s.a || ''; sw2.appendChild(sel);
-      } else sw2.appendChild(mk('span', null, 'お気に入りを足すと、ここで付けられます'));
+      } else sw2.appendChild(mk('span', 'att-empty', '画像・リンクが、まだありません。\n下の「管理」の「画像・リンク」で、足せます'));
       tag.addEventListener('click', function () { setActiveStep(Array.prototype.indexOf.call(stepsEl.children, row)); });      // 目印をタップ → 選ぶ欄がひらく
       att.appendChild(tag); att.appendChild(swc); att.appendChild(sw2); row.appendChild(att);
       updateAttRow(row, s);
@@ -3188,7 +3301,7 @@ async function shareAppLink() {
     }
     if (f) tg.appendChild(document.createTextNode(((cats.length || g) ? ' ・ ' : '') + kindLabel(f) + '：' + favLabel(f)));
   }
-  stepsEl.addEventListener('change', function (e) {                // お気に入り・カテゴリーを選んだとき
+  stepsEl.addEventListener('change', function (e) {                // 画像・リンク・カテゴリーを選んだとき
     var t = e.target;
     if (!t.classList) return;
     var i = Number(t.getAttribute('data-i')); if (!plan.steps[i]) return;
@@ -3341,7 +3454,7 @@ async function shareAppLink() {
       item.appendChild(b); item.appendChild(d); tplBox.appendChild(item);
     });
     tplFlash = -1;
-    tplEditBtn.textContent = tplEditing ? '完了' : '編集';
+    setEditIcon(tplEditBtn, tplEditing);
     tplHint.textContent = !tplEditing ? '' : tplEditIdx >= 0 ? '' : '直したいものをタップしてください（×で消せます）';
     tplEditBtn.hidden = !tpls.length && !tplEditing;           // 「＋ 新しく作る」は、いつも出す。「編集」は、保存したものがあるときだけ
     tplHint.hidden = !tplHint.textContent;
@@ -3435,7 +3548,7 @@ async function shareAppLink() {
       askOverwrite({ idx: dup, item: item }, '「' + lbl + '」は、すでに保存されています。上書き保存しますか？（これまでの内容は、いまの内容に置きかわります）', 'なまえを変える');
       return;
     }
-    if (tpls.length >= MAX_TPL) { tplSay('保存できるのは' + MAX_TPL + 'つまでです。上の「編集」で消してください'); return; }
+    if (tpls.length >= MAX_TPL) { tplSay('保存できるのは' + MAX_TPL + 'つまでです。上の鉛筆のボタンで消してください'); return; }
     tplCommit(item, -1, '保存しました。上の「インターバル一覧」に追加されました');
   }
   $('tplConfirmYes').addEventListener('click', function () {
@@ -3461,7 +3574,7 @@ async function shareAppLink() {
       askOverwrite({ idx: dup, item: item }, '「' + lbl + '」は、すでに保存されています。上書き保存しますか？（これまでの内容は、いまの内容に置きかわります。編集していた「' + orig + '」は、そのまま残ります）', 'なまえを変える');
       return;
     }
-    if (tpls.length >= MAX_TPL) { tplSay('保存できるのは' + MAX_TPL + 'つまでです。上の「編集」で、いらないものを消してください'); return; }
+    if (tpls.length >= MAX_TPL) { tplSay('保存できるのは' + MAX_TPL + 'つまでです。上の鉛筆のボタンで、いらないものを消してください'); return; }
     tplCommit(item, -1, '別名で保存しました（「' + orig + '」は、そのまま残っています）');
   }
   tplSaveAsBtn.addEventListener('click', saveAsNew);
@@ -3768,7 +3881,7 @@ async function shareAppLink() {
     var mode = o.mode || 'timer';
     if (mode === 'interval') idleMs = st.total;
     st.mode = mode; st.plan = o.plan || null; st.idx = 0; st.round = 1;
-    st.a = (mode === 'timer' || mode === 'repeat') ? (selAtt[mode] || '') : '';       // シンプル・くり返しで開くお気に入り
+    st.a = (mode === 'timer' || mode === 'repeat') ? (selAtt[mode] || '') : '';       // シンプル・くり返しで開く画像・リンク
     st.cnt = (mode === 'repeat') ? repCount : 0;                              // くり返しの回数（0＝ずっと）
     st.g = (mode === 'timer' || mode === 'repeat') ? (catSel[mode] || '') : '';   // カテゴリー（シンプル・くり返し）
     if (lsUI[mode]) lsUI[mode].newOpen = false;
@@ -3814,6 +3927,17 @@ async function shareAppLink() {
     stopEnv(); toIdle();
     saveState(); refresh();
   }
+  function recordPaused() {                            // ストップ中の「記録する」：ここまでの時間を履歴に残して、リセット
+    if (st.status !== 'paused') return;
+    var sec = Math.floor((st.total - st.remain) / 1000), saved = sec >= 1;
+    if (saved) {
+      pushLog(Date.now(), sec); flushLog();
+      if (st.mode === 'timer' || st.mode === 'repeat') clearDialName(st.mode);
+    }
+    stopEnv(); toIdle();
+    saveState(); refresh();
+    say(saved ? '履歴に記録しました（' + label(sec) + '）' : '1秒に満たないので、記録せずにリセットしました');
+  }
   function clearDialName(k) {                          // なまえの欄を、空にする（保存も）
     names[k] = ''; saveName(k); shownNameKey = '';
     dialName.value = ''; growName();
@@ -3841,7 +3965,7 @@ async function shareAppLink() {
     else if (st.status === 'wait') startNextStep();
     else acknowledge();
   });
-  resetBtn.addEventListener('click', function () { if (tab === 'watch') swLeft(); else reset(); });
+  resetBtn.addEventListener('click', function () { if (tab === 'watch') swLeft(); else if (st.status === 'paused') recordPaused(); else reset(); });
 
   $('presets').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.chip') : null;
@@ -3851,7 +3975,7 @@ async function shareAppLink() {
     if (st.status === 'running' || st.status === 'paused') { addTime(ms); return; }   // 動いている間は、延ばす
     var nt = (accum ? st.total : 0) + ms;                                              // 1回目は、その時間にセット。続けて押すと足される
     if (nt > MAX_SEC * 1000) { say('最大は23時間59分です'); return; }
-    if (!lsOpen) lsClearSel();                                                         // 別の時間にしたら、一覧のお気に入りは、はずす
+    if (!lsOpen) lsClearSel();                                                         // 別の時間にしたら、一覧の画像・リンクは、はずす
     st.total = nt; st.remain = nt;
     writeCustom(Math.round(nt / 1000));
     if (settings.quick && !lsOpen) { startNew(nt, { mode: tab }); return; }            // 一覧の入力欄をひらいている間は、すぐには始めない
@@ -3917,7 +4041,7 @@ async function shareAppLink() {
   log = readLog();
   favs = readFavs();
   cats = readCats(); catSel = readCatSel(); kcal = readKcal();
-  lsItems.timer = readLs('timer'); lsItems.repeat = readLs('repeat'); selAtt = readSel(); lsQ = readLsq(); accOpen = readAcc();
+  swAtt = store.get(K.swAtt) || ''; lsItems.timer = readLs('timer'); lsItems.repeat = readLs('repeat'); selAtt = readSel(); lsQ = readLsq(); accOpen = readAcc();
   setRepCount(Number(store.get(K.repCnt)) || 0);
   loadState();
   swLoad();
@@ -3929,7 +4053,7 @@ async function shareAppLink() {
   roundsSel.value = String(plan.rounds);
   syncAdvUI();
   renderFavs(); renderCats();
-  (function () {                                       // 管理の開閉・タブを、前回のとおりに（以前の「カテゴリー」「お気に入り」の開閉の保存も、引きつぐ）
+  (function () {                                       // 管理の開閉・タブを、前回のとおりに（以前の「カテゴリー」「画像・リンク」の開閉の保存も、引きつぐ）
     var oldCat = store.get(K.catOpen) === '1', oldFav = store.get(K.favOpen) === '1', mo = store.get(K.mgOpen);
     setManageOpen(mo === null ? (oldCat || oldFav) : mo === '1');
     setMgTab(store.get(K.mgTab) || (oldFav && !oldCat ? 'fav' : 'cat'));
