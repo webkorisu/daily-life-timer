@@ -308,6 +308,16 @@
     }
     .link-act[hidden] { display: none; }
     .link-act.off { visibility: hidden; }
+    .saying .link-act { visibility: hidden; }
+    .forget-box { margin: 16px 0 0; padding: 14px 14px 10px; border-radius: 16px; background: var(--mist); border: 1.5px dashed var(--accent); text-align: center; }   /* 止め忘れのお知らせ */
+    .forget-box[hidden] { display: none; }
+    .fg-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; letter-spacing: .04em; color: var(--text); }
+    .fg-sub { margin: 0 0 10px; font-size: 12px; line-height: 1.8; color: var(--text-sub); letter-spacing: .03em; }
+    .fg-row { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; font-size: 14px; color: var(--text); }
+    .fg-row input { width: 100px; padding: 9px 8px; text-align: center; font-size: 16px; font-family: inherit; color: var(--text); background: #fff; border: 1.5px solid var(--accent); border-radius: 12px; }
+    .fg-btns { display: flex; gap: 8px; }
+    .fg-btns .btn { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 13px; }
+    .fg-keep { margin: 6px 0 0; padding: 8px 12px; background: none; border: 0; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: .06em; color: var(--text-sub); text-decoration: underline dotted; text-underline-offset: 4px; }
     .link-act:disabled { opacity: .45; cursor: default; }
     .msg { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 6px; height: 16px; line-height: 16px; text-align: center; font-size: 12px; color: var(--text-sub); letter-spacing: .04em; opacity: 0; transition: opacity .25s; }
     .msg.show { opacity: 1; }
@@ -862,6 +872,8 @@
     .log-form input[type="text"] { height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 15px; padding: 0 12px 2px; outline: none; min-width: 0; text-overflow: ellipsis; }
     .log-form input[type="text"]:focus { border-color: var(--accent); }
     .log-form .ls-att { margin-top: 0; }
+    .log-form input.log-min { width: 100px; height: 44px; text-align: center; font-size: 16px; font-family: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; outline: none; }
+    .log-form input.log-min:focus { border-color: var(--accent); }
     .log-form-btns { display: flex; gap: 8px; }
     .log-form-btns .btn { flex: 1; min-height: 44px; font-size: 14px; }
     .log-row .d { flex: none; color: var(--text-sub); font-size: 12px; }
@@ -964,6 +976,16 @@
     <div class="controls">
       <button type="button" class="btn btn-sub" id="resetBtn">リセット</button>
       <button type="button" class="btn btn-main" id="mainBtn">スタート</button>
+    </div>
+    <div class="forget-box" id="swForget" role="alert" hidden>
+      <p class="fg-title" id="fgTitle"></p>
+      <p class="fg-sub">止め忘れかもしれません。実際にかかった時間を入れて、記録できます</p>
+      <div class="fg-row"><input type="number" id="fgMin" min="1" max="1440" inputmode="numeric" placeholder="例：30" aria-label="実際にかかった時間（分）"><span>分</span></div>
+      <div class="fg-btns">
+        <button type="button" class="btn btn-main" id="fgRec">この時間で記録</button>
+        <button type="button" class="btn btn-sub" id="fgDrop">記録せずにリセット</button>
+      </div>
+      <button type="button" class="fg-keep" id="fgKeep">このまま続ける</button>
     </div>
     <div class="attach-row" id="attachRow" hidden></div>
     <button type="button" class="link-act" id="swDiscard" hidden>記録せずにリセット</button>
@@ -1343,7 +1365,7 @@
       </button>
       <!-- ===== シェア機能 ここまで（共有マーク） ===== -->
     </div>
-    <div class="last-updated">最終更新：2026.11.28</div>
+    <div class="last-updated">最終更新：2026.12.27</div>
   </div>
 
 </main>
@@ -1756,7 +1778,7 @@ async function shareAppLink() {
       resetBtn.disabled = (sw.status === 'idle');
       swDiscardBtn.hidden = false; swDiscardBtn.classList.toggle('off', sw.status === 'idle');
       swDiscardBtn.textContent = sw.status === 'running' ? '最初からやり直す' : '記録せずにリセット';
-      swFillAtt(); syncSwCard(); fillCatSelect($('swCat'), catSel.watch, $('swCatDot')); $('swCatHint').hidden = !!cats.length; $('swCat').disabled = !cats.length;
+      swFillAtt(); syncSwCard(); swForgotSync(); fillCatSelect($('swCat'), catSel.watch, $('swCatDot')); $('swCatHint').hidden = !!cats.length; $('swCat').disabled = !cats.length;
     } else {
       mainBtn.textContent = { idle: 'スタート', running: 'ストップ', paused: '再開', wait: 'スタート', done: 'とめる' }[s];
       resetBtn.textContent = s === 'paused' ? '記録する' : 'リセット';              // ストップしたあとは、そのまま記録できる（ストップウォッチと同じ）
@@ -1777,10 +1799,11 @@ async function shareAppLink() {
 
   var msgTimer = null;
   function say(text) {
+    var card = msgEl.parentNode;
     msgEl.textContent = text;
-    msgEl.classList.add('show');
+    msgEl.classList.add('show'); card.classList.add('saying');                     // メッセージが出ている間は、同じ場所の小さなリンクを隠す（文字が二重に見えるため）
     clearTimeout(msgTimer);
-    msgTimer = setTimeout(function () { msgEl.classList.remove('show'); }, 2400);
+    msgTimer = setTimeout(function () { msgEl.classList.remove('show'); card.classList.remove('saying'); }, 2400);
   }
 
   /* ---------- ストップウォッチ ---------- */
@@ -1807,6 +1830,7 @@ async function shareAppLink() {
       if (o.status === 'running' && !(startAt > 0)) return;
       sw.status = o.status; sw.base = Math.max(0, base); sw.startAt = startAt;
       sw.laps = Array.isArray(o.laps) ? o.laps.map(Number).filter(function (n) { return n >= 0; }).slice(0, MAX_LAPS) : [];
+      if (Number(o.ack) > 0) sw.ack = Number(o.ack);                       // 止め忘れのお知らせを「このまま続ける」にした時点の経過時間
     } catch (e) {}
   }
   function renderLaps() {
@@ -1845,7 +1869,7 @@ async function shareAppLink() {
   function swLoop() {   // 画面が見えている間だけ、なめらかに動かす
     swRaf = 0;
     if (sw.status !== 'running' || tab !== 'watch' || document.hidden) return;
-    render();
+    render(); swForgotSync();
     swRaf = requestAnimationFrame(swLoop);
   }
   function swKick() { if (!swRaf && sw.status === 'running' && tab === 'watch') swRaf = requestAnimationFrame(swLoop); }
@@ -1864,6 +1888,28 @@ async function shareAppLink() {
       swFinish(true);
     }
   }
+  var FORGET_MS = 1 * 3600 * 1000;                         // 1時間たったら、止め忘れかも、とお知らせ（「このまま続ける」なら、さらに1時間あと）
+  var fgTitleLast = '';
+  function swForgotSync() {                                // ストップウォッチが長く動いたままのとき、お知らせを出す
+    var box = $('swForget');
+    var el = swElapsed(), show = tab === 'watch' && sw.status === 'running' && el >= (sw.ack || 0) + FORGET_MS;
+    if (!show) { if (!box.hidden) box.hidden = true; fgTitleLast = ''; return; }
+    var m = Math.floor(el / 60000), t = 'ストップウォッチが ' + (m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? (m % 60) + '分' : '') : m + '分') + ' 動いたままです';
+    if (t !== fgTitleLast) { $('fgTitle').textContent = t; fgTitleLast = t; }
+    if (box.hidden) { $('fgMin').value = String(Math.max(1, Math.min(m, 1440))); box.hidden = false; }      // 最初から、動いた分が入っている（そのまま記録できる。直したいときだけ書き換える）
+  }
+  function swResetNow() { sw = { status: 'idle', startAt: 0, base: 0, laps: [] }; releaseWake(); swSave(); renderLaps(); refresh(); }
+  $('fgRec').addEventListener('click', function () {      // 実際の時間（分）で記録。日時は、スタートした時刻から数える
+    var m = Math.floor(Number($('fgMin').value)), el = Math.floor(swElapsed());
+    if (!(m >= 1)) { say('実際にかかった分を入れてください'); try { $('fgMin').focus(); } catch (e) {} return; }
+    if (m * 60000 > el) { say('動いた時間より長くは、記録できません'); return; }
+    var ent = { e: Date.now() - (el - m * 60000), n: names.watch, s: m * 60, ms: m * 60000, m: 's', laps: [] };
+    if (catSel.watch && catById(catSel.watch)) ent.g = catSel.watch;
+    log.push(ent); logDirty = true; flushLog(); clearDialName('watch'); $('fgMin').value = '';
+    swResetNow(); say('履歴に記録しました（' + m + '分）');
+  });
+  $('fgDrop').addEventListener('click', function () { $('fgMin').value = ''; swFinish(false); });
+  $('fgKeep').addEventListener('click', function () { sw.ack = swElapsed(); swSave(); swForgotSync(); say('このまま続けます。1時間たったら、また知らせます'); });
   function swFinish(record) {                              // record が true なら、履歴に残す
     var el = Math.floor(swElapsed()), n = sw.laps.length, saved = false;
     if (record && (el >= 1000 || n)) {
@@ -2094,13 +2140,18 @@ async function shareAppLink() {
     sel.setAttribute('aria-label', 'カテゴリー'); cp.appendChild(cd); cp.appendChild(sel); fillCatSelect(sel, x.g || '', cd);
     sel.addEventListener('change', function () { cd.style.background = catColor(sel.value); });
     lab.appendChild(mk('span', null, 'カテゴリー')); lab.appendChild(cp);
+    var tl = mk('label', 'ls-att'), tin = mk('input'), m0 = Math.max(1, Math.round(x.s / 60));        // かかった時間（分）。止め忘れた記録を、あとから直せる
+    tin.type = 'number'; tin.min = '1'; tin.max = '1440'; tin.value = String(m0); tin.setAttribute('inputmode', 'numeric'); tin.setAttribute('aria-label', 'かかった時間（分）'); tin.className = 'log-min';
+    tl.appendChild(mk('span', null, '時間（分）')); tl.appendChild(tin);
     var btns = mk('div', 'log-form-btns'), no = mk('button', 'btn btn-sub', 'やめる'), ok = mk('button', 'btn btn-main', '保存'); no.type = 'button'; ok.type = 'button';
     no.addEventListener('click', function () { logEditEntry = null; renderLog(); });
     ok.addEventListener('click', function () {
-      x.n = clip(inp.value.trim()); if (sel.value && catById(sel.value)) x.g = sel.value; else delete x.g;      // 時間・日時は、変えない
+      x.n = clip(inp.value.trim()); if (sel.value && catById(sel.value)) x.g = sel.value; else delete x.g;      // 日時は、変えない。時間は、分を変えたときだけ直す
+      var mv = Math.floor(Number(tin.value));
+      if (mv >= 1 && mv <= 1440 && mv !== m0) { x.s = mv * 60; if (x.m === 's') { x.ms = mv * 60000; x.laps = []; } }      // ストップウォッチは、ラップの時刻とずれるので、ラップは消す
       logEditEntry = null; logDirty = true; flushLog(); renderLog();
     });
-    btns.appendChild(no); btns.appendChild(ok); f.appendChild(inp); f.appendChild(lab); f.appendChild(btns);
+    btns.appendChild(no); btns.appendChild(ok); f.appendChild(inp); f.appendChild(lab); f.appendChild(tl); f.appendChild(btns);
     return f;
   }
   function entryRow(x, showDate, parent) {
@@ -2377,8 +2428,19 @@ async function shareAppLink() {
     el.addEventListener('pointerdown', function (ev) { ev.preventDefault(); done = true; fn(); });
     el.addEventListener('click', function () { if (done) { done = false; return; } fn(); });
   }
+  function autoCatFor(k, name) {                         // なまえが、前に記録したものと同じなら、そのときのカテゴリーを自動で入れる（カテゴリーを選ぶ手間を減らす）
+    var key = (k === 'watch' || k === 'timer') ? k : '', nm = (name || '').trim();
+    if (!key || !nm) return;
+    for (var i = log.length - 1; i >= 0; i--) {
+      var x = log[i];
+      if ((x.n || '').trim() === nm && x.g && catById(x.g)) {
+        if (catSel[key] !== x.g) { catSel[key] = x.g; saveCatSel(); refresh(); lsRender(); say('カテゴリーを「' + catName(x.g) + '」にしました'); }
+        return;
+      }
+    }
+  }
   function pickName(n) {                                 // 候補をタップ → なまえが入る
-    var k = nameKey(); names[k] = clip(n); saveName(k);
+    var k = nameKey(); names[k] = clip(n); saveName(k); if (!isLocked() || k === 'watch') autoCatFor(k, names[k]);
     dialName.value = names[k]; growName(); render(); lsRender();
     nsOn = false; nsEditing = false; nsBox.hidden = true; try { dialName.blur(); } catch (e) {}
   }
@@ -2409,6 +2471,7 @@ async function shareAppLink() {
   });
   dialName.addEventListener('focus', function () { clearTimeout(nsHideTimer); nsOn = !isLocked(); nsEditing = false; renderSuggest(); });
   dialName.addEventListener('input', function () { if (nsOn) renderSuggest(); });
+  dialName.addEventListener('change', function () { var k = nameKey(); if (!isLocked() || k === 'watch') autoCatFor(k, names[k]); });      // なまえを入れ終わったとき
   dialName.addEventListener('blur', function () { nsHideTimer = setTimeout(function () { nsOn = false; nsEditing = false; nsBox.hidden = true; }, 200); });
   $('lsName').addEventListener('focus', function () {   // 一覧の入力欄の「なまえ」は、ブラウザの標準の候補（datalist）
     var dl = $('nameList'); dl.textContent = '';
@@ -4030,9 +4093,9 @@ async function shareAppLink() {
   document.addEventListener('visibilitychange', function () {
     tick();
     if (document.visibilityState === 'visible' && (st.status === 'running' || sw.status === 'running')) requestWake();
-    render(); swKick();
+    render(); swKick(); swForgotSync();
   });
-  window.addEventListener('pageshow', function () { tick(); render(); swKick(); });
+  window.addEventListener('pageshow', function () { tick(); render(); swKick(); swForgotSync(); });
 
   /* ---------- はじめ ---------- */
   names.timer = clip(store.get(K.name));
